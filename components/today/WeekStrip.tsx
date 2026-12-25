@@ -15,7 +15,11 @@ import {
 import { dayHasLog } from "@/lib/sleep";
 import { cn } from "@/lib/utils";
 
-const LONG_DAY = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long" });
+const LONG_DAY = new Intl.DateTimeFormat(undefined, {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+});
 
 export function WeekStrip({
   selectedDayStartMs,

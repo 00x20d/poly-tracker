@@ -4,7 +4,7 @@ import { SignInWithFreebuff } from "@freebuff/auth/react";
 export function SignInScreen() {
   return (
     <main className="grid min-h-dvh place-items-center px-4 py-10">
-      <section className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 text-center shadow-sm sm:p-8">
+      <section className="w-full max-w-sm rounded-3xl border border-border bg-card p-6 text-center shadow-sm sm:p-8">
         <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-[#2a2160] to-[#5b4bd6] shadow-sm ring-1 ring-white/10">
           <Moon className="size-6 text-[#f6f1e4]" aria-hidden />
         </span>
