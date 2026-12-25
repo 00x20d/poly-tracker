@@ -3,7 +3,6 @@
 import { formatDayLabel } from "@/lib/date";
 import { AS_PLANNED_WINDOW_MS } from "./constants";
 import { newEntryInput } from "./data";
-import { CheckInCard } from "./CheckInCard";
 import { NextSleepBanner } from "./NextSleepBanner";
 import { PickSchedule } from "./PickSchedule";
 import { PlanVsActual } from "./PlanVsActual";
@@ -27,8 +26,6 @@ export function TodayColumns({ model }: { model: TodayModel }) {
     undoSlot,
     setScheduleState,
     loadLatest,
-    latestCheckin,
-    setLatestCheckin,
     recentEntries,
   } = model;
 
@@ -100,11 +97,6 @@ export function TodayColumns({ model }: { model: TodayModel }) {
             showNow={isToday}
           />
         </div>
-        {isToday && (
-          <div className="order-5">
-            <CheckInCard last={latestCheckin} onSaved={setLatestCheckin} />
-          </div>
-        )}
       </div>
     </div>
   );

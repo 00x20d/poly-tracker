@@ -33,6 +33,8 @@ export function entryDetail(entry: Entry): string {
   if (quality) parts.push(quality);
   const energy = ratingLabel(SCALES.energy, entry.energyAfter);
   if (energy) parts.push(energy);
+  const sleepyBefore = ratingLabel(SCALES.sleepiness, entry.sleepinessBefore ?? null);
+  if (sleepyBefore) parts.push(`before sleep: ${sleepyBefore}`);
   const ease = ratingLabel(SCALES.easeOfSleep, entry.easeOfSleep);
   if (ease) parts.push(ease);
   if (entry.caffeineMg !== null) parts.push(`${entry.caffeineMg}mg caffeine`);

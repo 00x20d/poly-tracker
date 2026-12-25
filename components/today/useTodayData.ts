@@ -1,11 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
-import type { Checkin, Entry, ScheduleResponse } from "@/lib/types";
+import type { Entry, ScheduleResponse } from "@/lib/types";
 import { addDays, dayKey, parseDateKey, startOfWeek } from "@/lib/date";
 import {
   createEntry,
-  fetchCheckins,
   fetchEntries,
   fetchEntriesRange,
   fetchSchedule,
@@ -29,8 +28,6 @@ export interface TodayData {
   setEntries: Dispatch<SetStateAction<Entry[] | null>>;
   scheduleState: ScheduleResponse;
   setScheduleState: Dispatch<SetStateAction<ScheduleResponse>>;
-  latestCheckin: Checkin | null;
-  setLatestCheckin: Dispatch<SetStateAction<Checkin | null>>;
   now: number | null;
   selectedDate: string | null;
   setSelectedDate: Dispatch<SetStateAction<string | null>>;
@@ -58,7 +55,6 @@ export interface TodayData {
 export function useTodayData(): TodayData {
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [scheduleState, setScheduleState] = useState<ScheduleResponse>({ schedule: null, versions: [] });
-  const [latestCheckin, setLatestCheckin] = useState<Checkin | null>(null);
   const [now, setNow] = useState<number | null>(null);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -138,13 +134,6 @@ export function useTodayData(): TodayData {
       } catch {
         // The rest of the page still works without a schedule.
       }
-
-      try {
-        const list = await fetchCheckins(1);
-        if (active) setLatestCheckin(list[0] ?? null);
-      } catch {
-        // Check-ins are optional.
-      }
     })();
 
     return () => {
@@ -197,8 +186,6 @@ export function useTodayData(): TodayData {
     setEntries,
     scheduleState,
     setScheduleState,
-    latestCheckin,
-    setLatestCheckin,
     now,
     selectedDate,
     setSelectedDate,

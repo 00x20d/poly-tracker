@@ -24,6 +24,7 @@ export function newEntryInput(kind: Entry["kind"], startedAt: number, extra: Par
     quality: null,
     energyBefore: null,
     energyAfter: null,
+    sleepinessBefore: null,
     mood: null,
     focus: null,
     easeOfSleep: null,
