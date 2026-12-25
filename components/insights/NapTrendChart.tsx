@@ -25,7 +25,7 @@ function NapTrendTooltip({
   return (
     <div style={CHART_TOOLTIP_STYLE} className="rounded-xl border px-3 py-2 shadow-sm">
       <p className="font-semibold">{point.label}</p>
-      {point.onsetMin !== null && <p>Fell asleep: {Math.round(point.onsetMin)} min</p>}
+      {point.onsetMin !== null && <p>Sleep Onset: {Math.round(point.onsetMin)} min</p>}
       {point.wakeEnergy !== null && <p>Wake energy: {point.wakeEnergy.toFixed(1)} / 5</p>}
       <p className="text-muted-foreground">
         {point.naps} {point.naps === 1 ? "nap" : "naps"}
@@ -70,7 +70,7 @@ export function NapTrendChart({ points }: { points: NapTrendPoint[] }) {
           yAxisId="onset"
           type="monotone"
           dataKey="onsetMin"
-          name="Fell asleep"
+          name="Sleep Onset"
           stroke="var(--nap)"
           strokeWidth={2}
           dot={{ r: 2, fill: "var(--nap)" }}

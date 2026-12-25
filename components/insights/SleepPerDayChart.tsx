@@ -41,7 +41,7 @@ function SleepPerDayTooltip({
       ) : (
         <p className="text-muted-foreground">No log</p>
       )}
-      {point.plannedMin !== null && <p>Planned: {formatDuration(point.plannedMin)}</p>}
+      {point.plannedMin !== null && <p>Planned time in bed: {formatDuration(point.plannedMin)}</p>}
     </div>
   );
 }
@@ -73,7 +73,7 @@ export function SleepPerDayChart({ days }: { days: DailySummary[] }) {
         <Line
           type="stepAfter"
           dataKey="plannedHours"
-          name="Planned"
+          name="Planned time in bed"
           stroke="var(--muted-foreground)"
           strokeDasharray="4 4"
           strokeWidth={1}

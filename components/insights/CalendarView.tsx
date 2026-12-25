@@ -12,7 +12,7 @@ import {
   startOfMonth,
   startOfWeek,
 } from "@/lib/date";
-import { dayHasLog, summarizeDays } from "@/lib/sleep";
+import { summarizeDays } from "@/lib/sleep";
 import type { ScheduleVersion } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { MonthDay, WEEKDAY_INITIALS, WeekDay } from "./CalendarDays";
@@ -76,7 +76,8 @@ export function CalendarView({
   };
 
   const title = mode === "month" ? formatMonthYear(anchor) : formatWeekRange(range.start);
-  const activeDays = summaries?.filter(dayHasLog) ?? [];
+  // Count days with real sleep, not skipped-only days.
+  const activeDays = summaries?.filter((day) => day.logged > 0) ?? [];
   const loggedTotal = activeDays.reduce((sum, day) => sum + day.totalMin, 0);
   const leading = mode === "month" ? (new Date(range.start).getDay() + 6) % 7 : 0;
 

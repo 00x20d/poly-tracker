@@ -20,7 +20,10 @@ export function SleepPerDayCard({
   skippedOnlyDays: boolean;
 }) {
   return (
-    <ChartCard title="Sleep per day" note={hasPlan ? `dashed = planned · ${rangeLabel}` : rangeLabel}>
+    <ChartCard
+      title="Sleep per day"
+      note={hasPlan ? `dashed = planned time in bed · ${rangeLabel}` : rangeLabel}
+    >
       {loggedSleepDays === 0 ? (
         <p className="py-10 text-center text-sm text-muted-foreground">No sleep logged in this window.</p>
       ) : (

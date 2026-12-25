@@ -29,7 +29,7 @@ export function CaffeineChart({ core, nap }: { core: CaffeinePoint[]; nap: Caffe
         <YAxis
           type="number"
           dataKey="onsetMin"
-          name="Fell asleep"
+          name="Sleep Onset"
           unit="m"
           width={44}
           tickLine={false}
