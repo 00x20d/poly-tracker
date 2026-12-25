@@ -63,7 +63,7 @@ export function normalizeEntryInput(body: unknown, existing?: Entry): Normalized
     }
     return Math.round(value);
   };
-  let onsetMin = toWholeMinutes(onsetRaw, "Time to fall asleep");
+  let onsetMin = toWholeMinutes(onsetRaw, "Sleep onset");
   let wakeMin = toWholeMinutes(wakeRaw, "Time awake during sleep");
 
   if (kind === "skipped") {

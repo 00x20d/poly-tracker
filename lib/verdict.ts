@@ -13,7 +13,7 @@ import {
 import type { Checkin, DailySummary, Entry, ScheduleVersion } from "./types";
 
 export const VERDICT_DAY_COUNT = 7;
-/** Average minutes to fall asleep at or above this reads as slow. */
+/** Average sleep onset at or above this reads as slow. */
 const SLOW_ONSET_MIN = 20;
 
 export interface WeekVerdictInput {
@@ -107,7 +107,7 @@ function verdictSentence(args: {
     return `Alertness is the weak spot: only ${alertCount} of ${ratingCount} ratings were Alert or Fine.`;
   }
   if (onsetCount >= 3 && avgOnsetMin !== null && avgOnsetMin >= SLOW_ONSET_MIN) {
-    return `Falling asleep is slow: ${Math.round(avgOnsetMin)} min on average.`;
+    return `Sleep Onset is slow: ${Math.round(avgOnsetMin)} min on average.`;
   }
   if (ratingCount === 0) {
     return `No sleepiness ratings in the last ${span}, so alertness is unknown.`;
@@ -116,10 +116,10 @@ function verdictSentence(args: {
     return `Only ${ratingCount} sleepiness rating${ratingCount === 1 ? "" : "s"} in ${span}, so alertness is a rough read.`;
   }
   if (onsetCount === 0) {
-    return `No time to fall asleep logged in the last ${span}.`;
+    return `No Sleep Onset logged in the last ${span}.`;
   }
   if (onsetCount < 3) {
-    return `Time to fall asleep is based on only ${onsetCount} ${onsetCount === 1 ? "sleep" : "sleeps"} in ${span}.`;
+    return `Sleep Onset is based on only ${onsetCount} ${onsetCount === 1 ? "sleep" : "sleeps"} in ${span}.`;
   }
   return "No clear weak spot in this week's logged days.";
 }

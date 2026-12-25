@@ -15,7 +15,8 @@ export function TodayTotal({ entries, slots, title }: { entries: Entry[]; slots:
   const planned = ownSlots.reduce((sum, slot) => sum + slot.durationMin, 0);
   const done = ownSlots.filter((slot) => slot.state === "done").length;
   const skipped = ownSlots.filter((slot) => slot.state === "skipped").length;
-  const progress = planned > 0 ? Math.min(100, Math.round((asleep / planned) * 100)) : 0;
+  // The plan is time in bed, so compare it with logged time in bed, not asleep time.
+  const progress = planned > 0 ? Math.min(100, Math.round((inBed / planned) * 100)) : 0;
 
   return (
     <section className="rounded-2xl border border-border bg-card p-4">
@@ -24,8 +25,11 @@ export function TodayTotal({ entries, slots, title }: { entries: Entry[]; slots:
           <p className="text-[11px] font-medium uppercase tracking-[0.1em] text-muted-foreground">{title}</p>
           <p className="mt-1 text-2xl font-semibold leading-tight tabular-nums">{formatDuration(asleep)}</p>
           <p className="text-xs text-muted-foreground">
-            {planned > 0 ? `of ${formatDuration(planned)} planned` : "no schedule yet"}
-            {inBed > asleep && ` · ${formatDuration(inBed)} in bed`}
+            {planned > 0
+              ? `${formatDuration(inBed)} in bed of ${formatDuration(planned)} planned`
+              : inBed > 0
+                ? `${formatDuration(inBed)} in bed · no schedule yet`
+                : "no schedule yet"}
           </p>
           {carriedAsleep > 0 && (
             <p className="text-[11px] text-muted-foreground">
