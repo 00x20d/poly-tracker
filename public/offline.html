@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12101f">
+<title>Intervals — offline</title>
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;background:#f8f7fb;color:#1b1728}
+.wrap{max-width:640px;margin:0 auto}
+.badge{display:inline-block;border-radius:999px;background:#f59e0b26;color:#b45309;padding:4px 10px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+h1{font-size:20px;margin:12px 0 4px}
+p{margin:0}
+.muted{color:#6b6480;font-size:13px}
+section{margin-top:20px;border:1px solid #e2ddf0;border-radius:16px;padding:14px;background:#fff}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;margin:0 0 10px;color:#6b6480}
+.big{font-size:26px;font-weight:700;margin:0}
+ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:2px}
+li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #e2ddf0;font-size:14px}
+li:first-child{border-top:0}
+.wait{color:#b45309;font-size:12px;margin-top:2px}
+button{margin-top:14px;width:100%;height:44px;border-radius:12px;border:1px solid #e2ddf0;background:#fff;font:inherit;font-weight:600}
+@media (prefers-color-scheme:dark){
+  body{background:#12101f;color:#eae6f6}
+  .muted,h2{color:#9d95b5}
+  section{background:#1a1728;border-color:#2b2740}
+  li{border-color:#2b2740}
+  button{background:#221e33;border-color:#2b2740;color:#eae6f6}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">Offline</span>
+  <h1>Intervals</h1>
+  <p class="muted" id="synced"></p>
+
+  <section>
+    <h2>Today</h2>
+    <p class="big" id="todayTotal"></p>
+    <p class="muted" id="todayNote"></p>
+    <ul id="todayList"></ul>
+  </section>
+
+  <section>
+    <h2>Waiting to sync</h2>
+    <ul id="pendingList"></ul>
+    <p class="muted" id="pendingNote"></p>
+    <button type="button" id="retry">Try again</button>
+  </section>
+
+  <section>
+    <h2>History</h2>
+    <ul id="historyList"></ul>
+  </section>
+</div>
+<script>
+(function () {
+  // The same records the app itself reads: the last answered entries request
+  // and the outbox of saves that never reached the server.
+  var CACHE_KEY = "intervals.cache.entries:latest";
+  var OUTBOX_DB = "intervals-outbox";
+  var OUTBOX_STORE = "entries";
+
+  var pad = function (n) { return n < 10 ? "0" + n : "" + n; };
+  var clock = function (ms) { var d = new Date(ms); return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+  var startOfDay = function (ms) { var d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  var dayLabel = function (ms) {
+    var days = Math.round((startOfDay(Date.now()) - startOfDay(ms)) / 86400000);
+    if (days === 0) return "Today";
+    if (days === 1) return "Yesterday";
+    return new Date(ms).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+  };
+  var duration = function (min) {
+    if (min === null || min === undefined) return "—";
+    var h = Math.floor(min / 60);
+    var m = min % 60;
+    if (!h) return m + "m";
+    return m ? h + "h " + m + "m" : h + "h";
+  };
+  var asleep = function (entry) {
+    if (entry.durationMin === null || entry.durationMin === undefined) return 0;
+    return Math.max(0, entry.durationMin - (entry.onsetMin || 0) - (entry.wakeMin || 0));
+  };
+  var kindLabel = function (kind) {
+    return kind === "core" ? "Core" : kind === "skipped" ? "Skipped" : "Nap";
+  };
+  var row = function (title, sub, right, note) {
+    var li = document.createElement("li");
+    var left = document.createElement("div");
+    var heading = document.createElement("div");
+    heading.textContent = title;
+    left.appendChild(heading);
+    var muted = function (text, className) {
+      var line = document.createElement("div");
+      line.className = className;
+      line.textContent = text;
+      left.appendChild(line);
+    };
+    if (sub) muted(sub, "muted");
+    if (note) muted(note, "wait");
+    var value = document.createElement("div");
+    value.style.fontWeight = "600";
+    value.style.whiteSpace = "nowrap";
+    value.textContent = right;
+    li.appendChild(left);
+    li.appendChild(value);
+    return li;
+  };
+  var lines = function (entry) {
+    return entry.endedAt ? clock(entry.startedAt) + "–" + clock(entry.endedAt) : clock(entry.startedAt);
+  };
+
+  var cached = null;
+  try {
+    var raw = window.localStorage.getItem(CACHE_KEY);
+    if (raw) cached = JSON.parse(raw);
+  } catch (error) {
+    cached = null;
+  }
+  var entries = cached && cached.value && Array.isArray(cached.value.entries) ? cached.value.entries : [];
+  var syncedAt = cached && typeof cached.at === "number" ? cached.at : null;
+
+  document.getElementById("synced").textContent = syncedAt
+    ? "Showing what was synced at " + clock(syncedAt) + " on " + dayLabel(syncedAt).toLowerCase() + ". New saves wait on this device."
+    : "Nothing has been synced on this device yet. New saves wait here until you reconnect.";
+
+  var todayStart = startOfDay(Date.now());
+  var today = entries.filter(function (entry) { return entry.startedAt >= todayStart; });
+  var asleepToday = today.reduce(function (total, entry) { return total + asleep(entry); }, 0);
+  document.getElementById("todayTotal").textContent = today.length
+    ? duration(asleepToday) + " asleep"
+    : "Nothing logged yet today";
+  document.getElementById("todayNote").textContent = today.length
+    ? today.length + (today.length === 1 ? " sleep logged today" : " sleeps logged today")
+    : "";
+
+  var todayList = document.getElementById("todayList");
+  if (today.length) {
+    today.slice(0, 6).forEach(function (entry) {
+      todayList.appendChild(row(kindLabel(entry.kind), lines(entry), duration(entry.durationMin)));
+    });
+  } else {
+    todayList.appendChild(row("No sleeps today", "", ""));
+  }
+
+  var historyList = document.getElementById("historyList");
+  if (entries.length) {
+    entries.slice(0, 12).forEach(function (entry) {
+      historyList.appendChild(
+        row(dayLabel(entry.startedAt), kindLabel(entry.kind) + " · " + lines(entry), duration(entry.durationMin)),
+      );
+    });
+  } else {
+    historyList.appendChild(row("No synced history on this device yet", "", ""));
+  }
+
+  var renderPending = function (items) {
+    var list = document.getElementById("pendingList");
+    var note = document.getElementById("pendingNote");
+    if (!items.length) {
+      list.appendChild(row("Nothing waiting", "", ""));
+      note.textContent = "Every save on this device has reached the server.";
+      return;
+    }
+    note.textContent =
+      items.length === 1
+        ? "1 save stays on this device until the connection is back."
+        : items.length + " saves stay on this device until the connection is back.";
+    items
+      .slice()
+      .sort(function (a, b) { return a.queuedAt - b.queuedAt; })
+      .forEach(function (item) {
+        var payload = item.payload || {};
+        var minutes = payload.endedAt ? Math.max(0, Math.round((payload.endedAt - payload.startedAt) / 60000)) : null;
+        list.appendChild(
+          row(kindLabel(payload.kind), dayLabel(payload.startedAt) + " · " + lines(payload), duration(minutes), "waiting to sync"),
+        );
+      });
+  };
+
+  var handBack = function () { window.location.replace("/"); };
+  window.addEventListener("online", handBack);
+  document.getElementById("retry").addEventListener("click", handBack);
+  // Radios come back quietly: an emulated or flaky connection does not always
+  // fire "online", so ask the app directly while the page is visible.
+  var probe = window.setInterval(function () {
+    if (document.hidden) return;
+    fetch("/?probe=" + Date.now(), { cache: "no-store" })
+      .then(function (response) {
+        if (!response.ok) return;
+        window.clearInterval(probe);
+        handBack();
+      })
+      .catch(function () {});
+  }, 5000);
+
+  try {
+    var open = window.indexedDB.open(OUTBOX_DB, 1);
+    open.onupgradeneeded = function () {
+      var db = open.result;
+      if (!db.objectStoreNames.contains(OUTBOX_STORE)) {
+        db.createObjectStore(OUTBOX_STORE, { keyPath: "id" });
+      }
+    };
+    open.onerror = function () { renderPending([]); };
+    open.onsuccess = function () {
+      var db = open.result;
+      if (!db.objectStoreNames.contains(OUTBOX_STORE)) {
+        renderPending([]);
+        return;
+      }
+      var request = db.transaction(OUTBOX_STORE, "readonly").objectStore(OUTBOX_STORE).getAll();
+      request.onsuccess = function () { renderPending(request.result || []); };
+      request.onerror = function () { renderPending([]); };
+    };
+  } catch (error) {
+    renderPending([]);
+  }
+})();
+</script>
+</body>
+</html>
