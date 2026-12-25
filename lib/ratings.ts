@@ -57,3 +57,12 @@ export function ratingLabel(scale: RatingScale, value: number | null): string | 
   if (value === null || value < 1 || value > 5) return null;
   return `${scale.emojis[value - 1]} ${scale.words[value - 1]}`;
 }
+
+/** Effective alertness on the 1–5 scale: sleepiness Alert (1) gives 5; Drowsy (5) gives 1. */
+export function alertnessOf(drowsiness: number | null): number | null {
+  if (drowsiness === null || drowsiness < 1 || drowsiness > 5) return null;
+  return 6 - drowsiness;
+}
+
+/** Alertness at or above this counts as alert: the Alert or Fine sleepiness ratings. */
+export const ALERTNESS_MIN = 4;

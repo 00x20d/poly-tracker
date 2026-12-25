@@ -2,7 +2,7 @@
 
 Source for [poly-tracker.freebuff.page](https://poly-tracker.freebuff.page), rebuilt from the live production bundle.
 
-Plan a polyphasic schedule, log core sleeps and naps, check in on how you feel, and review sleep, adherence, alertness and timing on Insights.
+Plan a polyphasic schedule, log core sleeps and naps, check in on how you feel, and review a weekly verdict on sleep, alertness and time to fall asleep, plus sleep patterns and timing on Insights.
 
 ## Stack
 
@@ -10,7 +10,7 @@ Plan a polyphasic schedule, log core sleeps and naps, check in on how you feel, 
 - Tailwind CSS 4
 - Recharts for Insights charts
 - Radix Dialog and lucide-react icons
-- Local JSON storage (`data/db.json`) behind the same `/api/*` contract as the hosted app (`entries`, `checkins`, `schedule`, `export`, `import`, `data`)
+- Local JSON storage (`data/db.json`) for local runs, and per-account Cloudflare D1 storage with Sign in with Freebuff on the hosted site, behind the same `/api/*` contract (`entries`, `checkins`, `schedule`, `export`, `import`, `data`)
 - Installable PWA with a service worker, offline shell and IndexedDB save queue
 
 ## Run locally
@@ -37,13 +37,15 @@ npm run lint
 
 ## Data and configuration
 
-- Sleeps, check-ins and schedule versions are stored in `data/db.json`. The folder and file are created on first write and are ignored by Git.
-- `INTERVALS_DATA_FILE` overrides the data file path.
-- `INTERVALS_USER_NAME` overrides the avatar name (default: `Local`).
+- In local runs, sleeps, check-ins and schedule versions are stored in `data/db.json`. The folder and file are created on first write and are ignored by Git.
+- `INTERVALS_DATA_FILE` overrides the local data file path.
+- `INTERVALS_USER_NAME` overrides the local avatar name (default: `Local`).
+- On the hosted site, each signed-in account's data is stored in D1 (`intervals_user_state`, keyed by Freebuff user id).
+- `FREEBUFF_CLIENT_ID`, `FREEBUFF_ISSUER` and `APP_ORIGIN` enable hosted sign-in. Sites injects them on deploy; local runs leave them unset.
 - Export and import use the app's JSON bundle. CSV is available for spreadsheets.
 
-## Difference from the hosted version
+## Hosted and local modes
 
-The hosted app signs in through Freebuff SSO and stores data per account. This source runs in **single-user local mode**: no sign-in is required, and there is one local dataset. The UI, API shapes, validation, schedule model, offline queue and storage format follow the production bundle.
+The same source runs in two modes. Local runs (`npm run dev` or `npm start` without Freebuff variables) need no sign-in and store one dataset in `data/db.json`. On [poly-tracker.freebuff.page](https://poly-tracker.freebuff.page), the app requires Sign in with Freebuff, scopes all reads and writes to the signed-in account in D1, and checks the request origin on writes. `proxy.ts` refreshes sessions; `app/auth/freebuff/[...freebuff]/route.ts` mounts sign-in and sign-out. Server storage code lives in `lib/server/db-local.ts` and `lib/server/db-d1.ts`.
 
 The original minified bundle is kept outside Git for reference only; it is not part of this project.
