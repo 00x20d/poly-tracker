@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { assertSameOrigin, requireDataOwner } from "@/lib/server/auth";
 import { withDatabase } from "@/lib/server/db";
 import { jsonError, noStoreJson, readRequestBody } from "@/lib/server/responses";
 import { ApiError, makeEntry, normalizeEntryInput } from "@/lib/server/validation";
@@ -31,6 +32,8 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    assertSameOrigin(request);
+    await requireDataOwner();
     const body = await readRequestBody(request);
     const suppliedId = typeof body.id === "string" ? body.id.trim() : "";
     const clientId = suppliedId && /^[A-Za-z0-9_-]{8,80}$/.test(suppliedId) ? suppliedId : null;

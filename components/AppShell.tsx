@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Activity, History as HistoryIcon, Moon, Settings as SettingsIcon } from "lucide-react";
+import { SignOutButton } from "@freebuff/auth/react";
+import { Activity, History as HistoryIcon, LogOut, Moon, Settings as SettingsIcon } from "lucide-react";
 import Today from "./Today";
 import { History } from "./History";
 import { Insights } from "./Insights";
@@ -25,7 +26,7 @@ function initials(name: string): string {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-export function AppShell({ displayName = "Local" }: { displayName?: string }) {
+export function AppShell({ displayName = "Local", hosted = false }: { displayName?: string; hosted?: boolean }) {
   const [tab, setTab] = useState<TabId>("today");
   const [historyDay, setHistoryDay] = useState<string | null>(null);
 
@@ -77,12 +78,21 @@ export function AppShell({ displayName = "Local" }: { displayName?: string }) {
           <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle />
             <span
-              title={`Local mode · ${displayName}`}
-              aria-label={`Local mode, ${displayName}`}
+              title={hosted ? `Signed in as ${displayName}` : `Local mode · ${displayName}`}
+              aria-label={hosted ? `Signed in as ${displayName}` : `Local mode, ${displayName}`}
               className="grid size-8 place-items-center rounded-full bg-primary/12 text-[11px] font-semibold uppercase text-primary ring-1 ring-border"
             >
               {initials(displayName)}
             </span>
+            {hosted && (
+              <SignOutButton
+                returnTo="/"
+                className="grid size-8 place-items-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <span className="sr-only">Sign out</span>
+                <LogOut className="size-4" aria-hidden />
+              </SignOutButton>
+            )}
           </div>
         </div>
       </header>

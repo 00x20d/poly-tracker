@@ -15,6 +15,11 @@ export function entryAsleep(entry: Pick<Entry, "durationMin" | "onsetMin" | "wak
   return asleepMin(entry.durationMin, entry.onsetMin, entry.wakeMin);
 }
 
+/** True when the day has any log, including a skipped slot. */
+export function dayHasLog(day: Pick<DailySummary, "logged" | "skipped">): boolean {
+  return day.logged > 0 || day.skipped > 0;
+}
+
 export const planCore = (startMin: number, durationMin: number): ScheduleBlock => ({
   label: "Core",
   kind: "core",

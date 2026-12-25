@@ -1,3 +1,4 @@
+import { assertSameOrigin, requireDataOwner } from "@/lib/server/auth";
 import { withDatabase } from "@/lib/server/db";
 import { jsonError, noStoreJson, readRequestBody } from "@/lib/server/responses";
 import { makeSchedule, normalizeScheduleInput } from "@/lib/server/validation";
@@ -22,6 +23,8 @@ export async function GET() {
 
 export async function PUT(request: Request) {
   try {
+    assertSameOrigin(request);
+    await requireDataOwner();
     const body = await readRequestBody(request);
     const blocks = normalizeScheduleInput(body);
     const data = await withDatabase(async (db, commit) => {

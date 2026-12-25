@@ -1,3 +1,4 @@
+import { assertSameOrigin, requireDataOwner } from "@/lib/server/auth";
 import { withDatabase } from "@/lib/server/db";
 import { jsonError, noStoreJson, readRequestBody } from "@/lib/server/responses";
 import { normalizeCheckinFields } from "@/lib/server/validation";
@@ -27,6 +28,8 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    assertSameOrigin(request);
+    await requireDataOwner();
     const body = await readRequestBody(request);
     const fields = normalizeCheckinFields(body);
     const checkin = await withDatabase(async (db, commit) => {

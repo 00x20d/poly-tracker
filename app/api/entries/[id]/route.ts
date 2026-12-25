@@ -1,3 +1,4 @@
+import { assertSameOrigin, requireDataOwner } from "@/lib/server/auth";
 import { withDatabase } from "@/lib/server/db";
 import { jsonError, noStoreJson, readOptionalJson } from "@/lib/server/responses";
 import { ApiError, makeEntry, mergeEntryPatch } from "@/lib/server/validation";
@@ -9,6 +10,8 @@ type Context = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: Request, context: Context) {
   try {
+    assertSameOrigin(request);
+    await requireDataOwner();
     const { id } = await context.params;
     const raw = await readOptionalJson(request);
     if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
@@ -31,8 +34,10 @@ export async function PATCH(request: Request, context: Context) {
   }
 }
 
-export async function DELETE(_request: Request, context: Context) {
+export async function DELETE(request: Request, context: Context) {
   try {
+    assertSameOrigin(request);
+    await requireDataOwner();
     const { id } = await context.params;
     const found = await withDatabase(async (db, commit) => {
       const next = db.entries.filter((row) => row.id !== id);

@@ -1,3 +1,4 @@
+import { assertSameOrigin, requireDataOwner } from "@/lib/server/auth";
 import { withDatabase } from "@/lib/server/db";
 import { jsonError, noStoreJson, readOptionalJson } from "@/lib/server/responses";
 import { ApiError } from "@/lib/server/validation";
@@ -37,6 +38,8 @@ function validatePatch(raw: unknown): Record<string, unknown> {
 
 export async function PATCH(request: Request, context: Context) {
   try {
+    assertSameOrigin(request);
+    await requireDataOwner();
     const { id } = await context.params;
     const patch = validatePatch(await readOptionalJson(request));
     const checkin = await withDatabase(async (db, commit) => {
@@ -56,8 +59,10 @@ export async function PATCH(request: Request, context: Context) {
   }
 }
 
-export async function DELETE(_request: Request, context: Context) {
+export async function DELETE(request: Request, context: Context) {
   try {
+    assertSameOrigin(request);
+    await requireDataOwner();
     const { id } = await context.params;
     const found = await withDatabase(async (db, commit) => {
       const next = db.checkins.filter((row) => row.id !== id);

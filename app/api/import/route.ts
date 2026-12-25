@@ -1,3 +1,4 @@
+import { assertSameOrigin, requireDataOwner } from "@/lib/server/auth";
 import { withDatabase } from "@/lib/server/db";
 import { jsonError, noStoreJson, readRequestBody } from "@/lib/server/responses";
 import {
@@ -56,6 +57,8 @@ function importedSchedule(raw: unknown): ScheduleVersion {
 
 export async function POST(request: Request) {
   try {
+    assertSameOrigin(request);
+    await requireDataOwner();
     const body = await readRequestBody(request);
     const rawEntries = body.entries === undefined ? [] : body.entries;
     const rawCheckins = body.checkins === undefined ? [] : body.checkins;
