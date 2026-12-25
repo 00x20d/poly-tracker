@@ -41,7 +41,7 @@ npm run lint
 - `INTERVALS_DATA_FILE` overrides the local data file path.
 - `INTERVALS_USER_NAME` overrides the local avatar name (default: `Local`).
 - On the hosted site, each signed-in account's data is stored in D1 (`intervals_user_state`, keyed by Freebuff user id).
-- `FREEBUFF_CLIENT_ID`, `FREEBUFF_ISSUER` and `APP_ORIGIN` enable hosted sign-in. Sites inject them on deploy; local runs leave them unset.
+- `FREEBUFF_CLIENT_ID`, `FREEBUFF_ISSUER` and `APP_ORIGIN` enable hosted sign-in. Sites injects them on deploy; local runs leave them unset.
 - Export and import use the app's JSON bundle. CSV is available for spreadsheets.
 
 ## Hosted and local modes
