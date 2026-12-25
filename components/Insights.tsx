@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import { Activity } from "lucide-react";
 import { fetchCheckins, fetchEntries, fetchSchedule } from "@/lib/api";
+import { buildAlertnessHours, buildScheduleOverlay } from "@/lib/alertness";
 import { addDays, dayKey } from "@/lib/date";
 import { buildNapStats } from "@/lib/naps";
-import { dayHasLog, summarizeDays } from "@/lib/sleep";
+import { dayHasLog, scheduleOn, summarizeDays } from "@/lib/sleep";
 import type { Checkin, Entry, ScheduleVersion } from "@/lib/types";
 import { buildWeekVerdict } from "@/lib/verdict";
 import { Actogram } from "./insights/Actogram";
@@ -13,7 +14,7 @@ import { AlertnessChart } from "./insights/AlertnessChart";
 import { CaffeineChart } from "./insights/CaffeineChart";
 import { CalendarView } from "./insights/CalendarView";
 import { ChartCard, Legend } from "./insights/ChartCard";
-import { buildAlertnessPoints, buildCaffeinePoints, buildEnergyPoints } from "./insights/data";
+import { buildCaffeinePoints, buildEnergyPoints } from "./insights/data";
 import { EmptyCard } from "./insights/EmptyCard";
 import { EnergyAfterChart } from "./insights/EnergyAfterChart";
 import { NapCard } from "./insights/NapCard";
@@ -122,7 +123,9 @@ export function Insights({ onOpenDay }: { onOpenDay: (dayStartMs: number) => voi
   const hasPlan = versions.some((version) => version.blocks.length > 0);
 
   const caffeine = buildCaffeinePoints(windowEntries);
-  const alertness = buildAlertnessPoints(checkins, windowStart);
+  const alertnessHours = buildAlertnessHours(checkins, windowStart, now);
+  const hasAlertness = alertnessHours.some((hour) => hour.count > 0);
+  const scheduleOverlay = buildScheduleOverlay(scheduleOn(versions, todayStart));
   const rangeLabel =
     selected.id === "all"
       ? `all ${allDays} ${allDays === 1 ? "day" : "days"}`
@@ -154,13 +157,35 @@ export function Insights({ onOpenDay }: { onOpenDay: (dayStartMs: number) => voi
           <Actogram days={days} entries={entries} />
         </ChartCard>
 
-        <ChartCard title="Alertness">
-          {alertness.length === 0 ? (
-            <p className="py-10 text-center text-sm text-muted-foreground">Check in on Today to see this.</p>
+        <ChartCard title="Alertness by hour" note={rangeLabel}>
+          {!hasAlertness ? (
+            <p className="py-10 text-center text-sm text-muted-foreground">
+              Rate sleepiness in a check-in on Today to see this.
+            </p>
           ) : (
-            <div className="h-52">
-              <AlertnessChart points={alertness} />
-            </div>
+            <>
+              <div className="h-52">
+                <AlertnessChart hours={alertnessHours} bands={scheduleOverlay.bands} />
+              </div>
+              <Legend
+                items={[
+                  { label: "Hourly average", className: "bg-foreground" },
+                  ...(scheduleOverlay.blocks.some((block) => block.kind === "core")
+                    ? [{ label: "Core block", className: "bg-core" }]
+                    : []),
+                  ...(scheduleOverlay.blocks.some((block) => block.kind === "nap")
+                    ? [{ label: "Nap block", className: "bg-nap" }]
+                    : []),
+                ]}
+              />
+              <p className="mt-2 text-[11px] leading-snug text-muted-foreground">
+                {scheduleOverlay.blocks.length > 0
+                  ? `Bands show the schedule active today: ${scheduleOverlay.blocks
+                      .map((block) => `${block.label} ${block.timeLabel}`)
+                      .join(" · ")}`
+                  : "Add sleep blocks in Settings to overlay your schedule."}
+              </p>
+            </>
           )}
         </ChartCard>
 

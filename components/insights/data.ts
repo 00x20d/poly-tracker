@@ -1,8 +1,7 @@
 import { formatDayMonth } from "@/lib/date";
-import { alertnessOf } from "@/lib/ratings";
 import { dayHasLog, entryAsleep } from "@/lib/sleep";
-import type { Checkin, DailySummary, Entry } from "@/lib/types";
-import type { AlertnessPoint, CaffeinePoint, EnergyPoint, SleepDayPoint } from "./types";
+import type { DailySummary, Entry } from "@/lib/types";
+import type { CaffeinePoint, EnergyPoint, SleepDayPoint } from "./types";
 
 function toHours(minutes: number | null): number | null {
   return minutes === null ? null : Math.round((minutes / 60) * 10) / 10;
@@ -63,21 +62,4 @@ export function buildCaffeinePoints(entries: Entry[]): { core: CaffeinePoint[]; 
     else caffeine.nap.push(point);
   }
   return caffeine;
-}
-
-export function buildAlertnessPoints(checkins: Checkin[], windowStart: number): AlertnessPoint[] {
-  return checkins
-    .filter((checkin) => checkin.at >= windowStart)
-    .flatMap((checkin) => {
-      const value = alertnessOf(checkin.drowsiness);
-      if (value === null) return [];
-      const date = new Date(checkin.at);
-      return [
-        {
-          id: checkin.id,
-          hour: Math.round((date.getHours() + date.getMinutes() / 60) * 10) / 10,
-          alertness: value,
-        },
-      ];
-    });
 }

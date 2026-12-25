@@ -13,12 +13,6 @@ export interface CaffeinePoint {
   kind: SleepKind;
 }
 
-export interface AlertnessPoint {
-  id: string;
-  hour: number;
-  alertness: number;
-}
-
 export interface SleepDayPoint {
   day: number;
   label: string;

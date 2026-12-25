@@ -2,7 +2,7 @@
 
 Source for [poly-tracker.freebuff.page](https://poly-tracker.freebuff.page), rebuilt from the live production bundle.
 
-Plan a polyphasic schedule, log core sleeps and naps, check in on how you feel, and review a weekly verdict on sleep, alertness and time to fall asleep, plus nap success by slot, sleep patterns and timing on Insights.
+Plan a polyphasic schedule, log core sleeps and naps, check in on how you feel, and review a weekly verdict on sleep, alertness and time to fall asleep, plus nap success by slot, alertness by hour with schedule blocks, sleep patterns and timing on Insights.
 
 ## Stack
 
@@ -41,7 +41,7 @@ npm run lint
 - `INTERVALS_DATA_FILE` overrides the local data file path.
 - `INTERVALS_USER_NAME` overrides the local avatar name (default: `Local`).
 - On the hosted site, each signed-in account's data is stored in D1 (`intervals_user_state`, keyed by Freebuff user id).
-- `FREEBUFF_CLIENT_ID`, `FREEBUFF_ISSUER` and `APP_ORIGIN` enable hosted sign-in. Sites injects them on deploy; local runs leave them unset.
+- `FREEBUFF_CLIENT_ID`, `FREEBUFF_ISSUER` and `APP_ORIGIN` enable hosted sign-in. Sites inject them on deploy; local runs leave them unset.
 - Export and import use the app's JSON bundle. CSV is available for spreadsheets.
 
 ## Hosted and local modes
