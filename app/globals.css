@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --radius: 0.875rem;
+  --background: #f9fafd;
+  --foreground: #181926;
+  --card: #ffffff;
+  --card-foreground: #181926;
+  --muted: #eff1f7;
+  --muted-foreground: #666876;
+  --border: #dcdee7;
+  --input: #dcdee7;
+  --primary: #5f49cb;
+  --primary-foreground: #f9fafe;
+  --ring: #5f49cb;
+  --core: #5d53cb;
+  --nap: #15ab83;
+  --skipped: #cf6b58;
+}
+
+.dark {
+  --background: #0f1019;
+  --foreground: #edeef4;
+  --card: #171824;
+  --card-foreground: #edeef4;
+  --muted: #22232f;
+  --muted-foreground: #989aa8;
+  --border: #2f303e;
+  --input: #2f303e;
+  --primary: #a19bff;
+  --primary-foreground: #121221;
+  --ring: #a19bff;
+  --core: #908aea;
+  --nap: #6bd1ad;
+  --skipped: #e18a79;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+  --color-core: var(--core);
+  --color-nap: var(--nap);
+  --color-skipped: var(--skipped);
+
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 0.25rem);
+  --radius-2xl: calc(var(--radius) + 0.5rem);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklch, var(--primary) 24%, transparent);
+  }
+}
+
+@layer utilities {
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .pt-safe {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
