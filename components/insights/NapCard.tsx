@@ -65,7 +65,7 @@ export function NapCard({ stats, rangeLabel }: { stats: NapStats; rangeLabel: st
           <div className="mt-3 grid grid-cols-3 gap-3">
             <NapMetric label="Fell asleep" value={percent(stats.successRate)} hint={successHint} />
             <NapMetric
-              label="Time to fall asleep"
+              label="Sleep Onset"
               value={stats.medianOnsetMin === null ? "—" : `${Math.round(stats.medianOnsetMin)} min`}
               hint={onsetHint}
             />
@@ -99,8 +99,8 @@ export function NapCard({ stats, rangeLabel }: { stats: NapStats; rangeLabel: st
                         </p>
                         <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
                           {slot.medianOnsetMin === null
-                            ? "Time to fall asleep not logged"
-                            : `Median ${Math.round(slot.medianOnsetMin)} min to fall asleep`}
+                            ? "Sleep Onset not logged"
+                            : `Median Sleep Onset ${Math.round(slot.medianOnsetMin)} min`}
                           {slot.avgWakeEnergy === null
                             ? ""
                             : ` · wake energy ${slot.avgWakeEnergy.toFixed(1)}/5`}
@@ -149,7 +149,7 @@ export function NapCard({ stats, rangeLabel }: { stats: NapStats; rangeLabel: st
               </div>
               <Legend
                 items={[
-                  { label: "Time to fall asleep (min)", className: "bg-nap" },
+                  { label: "Sleep Onset (min)", className: "bg-nap" },
                   { label: "Wake energy (1–5)", className: "bg-primary" },
                 ]}
               />
@@ -157,7 +157,7 @@ export function NapCard({ stats, rangeLabel }: { stats: NapStats; rangeLabel: st
           ) : (
             stats.napCount > 0 && (
               <p className="mt-4 border-t border-border pt-3 text-[11px] text-muted-foreground">
-                Log time to fall asleep and wake energy to see nap quality trends.
+                Log Sleep Onset and wake energy to see nap quality trends.
               </p>
             )
           )}

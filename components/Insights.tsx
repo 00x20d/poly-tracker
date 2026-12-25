@@ -6,6 +6,7 @@ import { fetchCheckins, fetchEntries, fetchSchedule } from "@/lib/api";
 import { buildAlertnessHours, buildScheduleOverlay } from "@/lib/alertness";
 import { addDays, dayKey } from "@/lib/date";
 import { buildNapStats } from "@/lib/naps";
+import { buildPlanVariance } from "@/lib/plan";
 import { dayHasLog, scheduleOn, summarizeDays } from "@/lib/sleep";
 import type { Checkin, Entry, ScheduleVersion } from "@/lib/types";
 import { buildWeekVerdict } from "@/lib/verdict";
@@ -18,6 +19,7 @@ import { buildCaffeinePoints, buildEnergyPoints } from "./insights/data";
 import { EmptyCard } from "./insights/EmptyCard";
 import { EnergyAfterChart } from "./insights/EnergyAfterChart";
 import { NapCard } from "./insights/NapCard";
+import { PlanVarianceCard } from "./insights/PlanVarianceCard";
 import { RANGES } from "./insights/ranges";
 import type { RangeId } from "./insights/ranges";
 import { RangeTabs } from "./insights/RangeTabs";
@@ -111,6 +113,7 @@ export function Insights({ onOpenDay }: { onOpenDay: (dayStartMs: number) => voi
   const days = summarizeDays(entries, versions, now, startDay, dayCount);
   const verdict = buildWeekVerdict({ entries, checkins, versions, now });
   const napStats = buildNapStats({ days, entries, versions, now });
+  const planVariance = buildPlanVariance({ days, entries, versions, now });
 
   // Energy after sleep uses every rated sleep, not only the selected window.
   const energy = buildEnergyPoints(entries);
@@ -148,6 +151,8 @@ export function Insights({ onOpenDay }: { onOpenDay: (dayStartMs: number) => voi
           missingDaysInRange={missingDaysInRange}
           skippedOnlyDays={skippedOnlyDays}
         />
+
+        <PlanVarianceCard stats={planVariance} rangeLabel={rangeLabel} />
 
         <ChartCard title="Calendar">
           <CalendarView versions={versions} now={now} onOpenDay={onOpenDay} />
@@ -189,10 +194,10 @@ export function Insights({ onOpenDay }: { onOpenDay: (dayStartMs: number) => voi
           )}
         </ChartCard>
 
-        <ChartCard title="Caffeine vs falling asleep">
+        <ChartCard title="Caffeine vs Sleep Onset">
           {caffeine.core.length + caffeine.nap.length === 0 ? (
             <p className="py-10 text-center text-sm text-muted-foreground">
-              Log caffeine and time to fall asleep to see this.
+              Log caffeine and Sleep Onset to see this.
             </p>
           ) : (
             <>

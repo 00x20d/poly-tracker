@@ -51,7 +51,7 @@ export function WeekVerdictCard({ verdict }: { verdict: WeekVerdict }) {
           hint={alertHint}
         />
         <VerdictOutcome
-          label="Time to fall asleep"
+          label="Sleep Onset"
           value={verdict.avgOnsetMin === null ? "—" : `${Math.round(verdict.avgOnsetMin)} min`}
           hint={onsetHint}
         />
