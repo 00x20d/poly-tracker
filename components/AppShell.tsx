@@ -122,7 +122,7 @@ export function AppShell({ displayName = "Local", hosted = false }: { displayNam
             />
           </div>
         )}
-        {tab === "settings" && <Settings />}
+        {tab === "settings" && <Settings hosted={hosted} displayName={displayName} />}
       </main>
 
       <nav

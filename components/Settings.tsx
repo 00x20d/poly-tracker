@@ -4,7 +4,13 @@ import { Heading } from "./settings/Heading";
 import { ImportAndDelete } from "./settings/ImportAndDelete";
 import { ScheduleEditor } from "./settings/ScheduleEditor";
 
-export function Settings() {
+export function Settings({
+  hosted = false,
+  displayName = "Local",
+}: {
+  hosted?: boolean;
+  displayName?: string;
+}) {
   return (
     <div className="space-y-6">
       <Heading label="Settings" />
@@ -41,10 +47,12 @@ export function Settings() {
       <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3">
         <div className="min-w-0">
           <p className="text-sm font-medium">Account</p>
-          <p className="truncate text-xs text-muted-foreground">Local mode — no sign-in required</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {hosted ? `Signed in as ${displayName}` : "Local mode — no sign-in required"}
+          </p>
         </div>
         <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
-          Local mode
+          {hosted ? "Signed in with Freebuff" : "Local mode"}
         </span>
       </div>
     </div>
