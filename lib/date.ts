@@ -29,8 +29,9 @@ export function formatClock(value: number): string {
 
 export function formatDuration(minutes: number | null): string {
   if (minutes === null) return "—";
-  const hours = Math.floor(minutes / 60);
-  const rest = Math.round(minutes % 60);
+  const total = Math.max(0, Math.round(minutes));
+  const hours = Math.floor(total / 60);
+  const rest = total % 60;
   if (hours === 0) return `${rest}m`;
   if (rest === 0) return `${hours}h`;
   return `${hours}h ${rest}m`;
