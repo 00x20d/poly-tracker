@@ -39,6 +39,7 @@ export async function persistSleepEntry({
     quality: form.quality,
     energyBefore: skipDetails ? null : form.energyBefore,
     energyAfter: form.energyAfter,
+    sleepinessBefore: form.kind === "skipped" ? null : form.sleepinessBefore,
     mood: skipDetails ? null : form.mood,
     focus: skipDetails ? null : form.focus,
     easeOfSleep: skipDetails ? null : form.easeOfSleep,

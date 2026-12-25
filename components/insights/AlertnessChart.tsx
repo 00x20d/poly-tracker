@@ -35,7 +35,7 @@ function AlertnessTooltip({
       </p>
       <p>Avg alertness: {point.avg.toFixed(1)} / 5</p>
       <p className="text-muted-foreground">
-        {point.count} {point.count === 1 ? "check-in" : "check-ins"} in this hour
+        {point.count} {point.count === 1 ? "rating" : "ratings"} in this hour
       </p>
       {activeBands.length > 0 && (
         <p className="mt-1 text-muted-foreground">

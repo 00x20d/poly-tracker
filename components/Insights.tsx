@@ -89,7 +89,7 @@ export function Insights({ onOpenDay }: { onOpenDay: (dayStartMs: number) => voi
       <EmptyCard
         Icon={Activity}
         title="Nothing to chart yet"
-        body="Log a sleep or check in and this fills in."
+        body="Log a sleep and this fills in."
       />
     );
   }
@@ -123,7 +123,7 @@ export function Insights({ onOpenDay }: { onOpenDay: (dayStartMs: number) => voi
   const hasPlan = versions.some((version) => version.blocks.length > 0);
 
   const caffeine = buildCaffeinePoints(windowEntries);
-  const alertnessHours = buildAlertnessHours(checkins, windowStart, now);
+  const alertnessHours = buildAlertnessHours(entries, checkins, windowStart, now);
   const hasAlertness = alertnessHours.some((hour) => hour.count > 0);
   const scheduleOverlay = buildScheduleOverlay(scheduleOn(versions, todayStart));
   const rangeLabel =
@@ -160,7 +160,7 @@ export function Insights({ onOpenDay }: { onOpenDay: (dayStartMs: number) => voi
         <ChartCard title="Alertness by hour" note={rangeLabel}>
           {!hasAlertness ? (
             <p className="py-10 text-center text-sm text-muted-foreground">
-              Rate sleepiness in a check-in on Today to see this.
+              Rate how sleepy you were before sleep in a sleep log to see this.
             </p>
           ) : (
             <>

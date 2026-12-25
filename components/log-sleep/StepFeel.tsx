@@ -26,6 +26,15 @@ export function StepFeel({
         onChange={(value) => patch({ quality: value })}
         size="lg"
       />
+      {form.kind !== "skipped" && (
+        <RatingScale
+          label="Sleepiness before sleep"
+          scale={SCALES.sleepiness}
+          value={form.sleepinessBefore}
+          onChange={(value) => patch({ sleepinessBefore: value })}
+          size="lg"
+        />
+      )}
     </div>
   );
 }

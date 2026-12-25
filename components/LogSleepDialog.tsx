@@ -114,7 +114,7 @@ export function LogSleepDialog({
       patch({ noSleep: false, onsetText: "", wakeText: "" });
     } else {
       setError(null);
-      patch({ energyAfter: null, quality: null });
+      patch({ energyAfter: null, quality: null, sleepinessBefore: null });
     }
     jumpToStep(form.step + 1);
   };

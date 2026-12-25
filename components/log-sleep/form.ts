@@ -39,6 +39,7 @@ export function makeInitialForm(
     quality: entry?.quality ?? null,
     energyBefore: entry?.energyBefore ?? null,
     energyAfter: entry?.energyAfter ?? null,
+    sleepinessBefore: entry?.sleepinessBefore ?? null,
     mood: entry?.mood ?? null,
     focus: entry?.focus ?? null,
     easeOfSleep: entry?.easeOfSleep ?? null,
@@ -113,7 +114,7 @@ export function deriveSleepTimes({
   const onsetBucket = form.noSleep ? "none" : nearestBucket(FALL_ASLEEP_OPTIONS, onsetMin);
   const wakeBucket = nearestBucket(WAKE_OPTIONS, wakeMin);
   const awakeInfoSet = form.kind === "skipped" || onsetBucket !== null || wakeBucket !== null;
-  const feelRated = form.energyAfter !== null || form.quality !== null;
+  const feelRated = form.energyAfter !== null || form.quality !== null || form.sleepinessBefore !== null;
 
   const nowButtons = showNowButtons ?? !entry;
 

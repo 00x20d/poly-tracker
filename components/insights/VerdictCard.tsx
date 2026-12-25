@@ -20,9 +20,9 @@ export function WeekVerdictCard({ verdict }: { verdict: WeekVerdict }) {
       ? "no sleep logged yet"
       : `on ${verdict.sleepDays} of ${VERDICT_DAY_COUNT} days`;
   const alertHint =
-    verdict.checkinCount === 0
-      ? "no rated check-ins yet"
-      : `${verdict.alertCount} of ${verdict.checkinCount} check-ins rated Alert or Fine`;
+    verdict.ratingCount === 0
+      ? "no sleepiness ratings yet"
+      : `${verdict.alertCount} of ${verdict.ratingCount} rated Alert or Fine`;
   const onsetHint =
     verdict.onsetCount === 0
       ? "not logged yet"
@@ -46,7 +46,7 @@ export function WeekVerdictCard({ verdict }: { verdict: WeekVerdict }) {
           hint={sleepHint}
         />
         <VerdictOutcome
-          label="Alert on check-ins"
+          label="Alertness"
           value={verdict.alertShare === null ? "—" : `${Math.round(verdict.alertShare * 100)}%`}
           hint={alertHint}
         />
