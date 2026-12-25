@@ -38,18 +38,23 @@ export function totalBlocks(blocks: ScheduleBlock[]): number {
   return blocks.reduce((sum, block) => sum + block.durationMin, 0);
 }
 
+/** Orders schedule versions by start day; for the same day, the newer save comes last. */
+export function compareScheduleVersions(a: ScheduleVersion, b: ScheduleVersion): number {
+  if (a.effectiveFrom !== b.effectiveFrom) return a.effectiveFrom - b.effectiveFrom;
+  if (a.createdAt !== b.createdAt) return a.createdAt - b.createdAt;
+  return 0;
+}
+
 export function scheduleOn(versions: ScheduleVersion[], dayStartMs: number): ScheduleVersion | null {
   if (!versions || versions.length === 0) return null;
   let chosen: ScheduleVersion | null = null;
   for (const version of versions) {
-    if (
-      !(version.effectiveFrom > dayStartMs) &&
-      (chosen === null || version.effectiveFrom > chosen.effectiveFrom)
-    ) {
+    if (version.effectiveFrom > dayStartMs) continue;
+    if (chosen === null || compareScheduleVersions(version, chosen) >= 0) {
       chosen = version;
     }
   }
-  return chosen || versions.reduce((earliest, v) => (v.effectiveFrom < earliest.effectiveFrom ? v : earliest));
+  return chosen || versions.reduce((earliest, v) => (compareScheduleVersions(v, earliest) < 0 ? v : earliest));
 }
 
 export function entriesOnDay(entries: Entry[], dayStartMs: number): Entry[] {

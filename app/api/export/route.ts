@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { readDatabase } from "@/lib/server/db";
 import { jsonError } from "@/lib/server/responses";
+import { compareScheduleVersions } from "@/lib/sleep";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,7 +22,7 @@ export async function GET(request: Request) {
     const db = await readDatabase();
     const entries = [...db.entries].sort((a, b) => b.startedAt - a.startedAt);
     const checkins = [...db.checkins].sort((a, b) => b.at - a.at);
-    const schedules = [...db.schedules].sort((a, b) => a.effectiveFrom - b.effectiveFrom);
+    const schedules = [...db.schedules].sort(compareScheduleVersions);
     const date = new Date().toISOString().slice(0, 10);
 
     if (format === "csv") {

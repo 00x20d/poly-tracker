@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import type { Entry, EntryInput } from "@/lib/types";
 import { addDays } from "@/lib/date";
-import { scheduleOn, summarizeDays } from "@/lib/sleep";
+import { compareScheduleVersions, scheduleOn, summarizeDays } from "@/lib/sleep";
 import { createEntry, deleteEntry } from "@/lib/api";
 import { clearOutbox } from "@/lib/outbox";
 import { LONG_TIMER_MS } from "./constants";
@@ -48,7 +48,9 @@ export function useTodayModel(data: TodayData) {
   const schedule = selectedDayStart === null ? null : scheduleOn(versions, selectedDayStart);
   const previousSchedule = selectedDayStart === null ? null : scheduleOn(versions, addDays(selectedDayStart, -1));
   const latestSchedule =
-    versions.length > 0 ? versions.reduce((latest, version) => (version.effectiveFrom > latest.effectiveFrom ? version : latest)) : null;
+    versions.length > 0
+      ? versions.reduce((latest, version) => (compareScheduleVersions(version, latest) >= 0 ? version : latest))
+      : null;
 
   const dayView = useMemo(
     () =>
