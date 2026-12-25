@@ -2,7 +2,7 @@
 
 Source for [poly-tracker.freebuff.page](https://poly-tracker.freebuff.page), rebuilt from the live production bundle.
 
-Plan a polyphasic schedule, log core sleeps and naps with a sleepiness rating before each one, and review a weekly verdict on sleep, alertness and Sleep Onset, plus plan vs actual with extra sleep kept separate, nap success by slot, alertness by hour with schedule blocks, sleep patterns and timing on Insights.
+Plan a polyphasic schedule, log core sleeps and naps with a sleepiness rating before each one, and review a weekly verdict on sleep, alertness and Sleep Onset, plus plan vs actual with extra sleep kept separate, start-time consistency, nap success by slot, alertness by hour with schedule blocks, and sleep patterns on Insights.
 
 ## Stack
 

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Activity } from "lucide-react";
 import { fetchCheckins, fetchEntries, fetchSchedule } from "@/lib/api";
 import { buildAlertnessHours, buildScheduleOverlay } from "@/lib/alertness";
+import { buildTimingConsistency } from "@/lib/consistency";
 import { addDays, dayKey } from "@/lib/date";
 import { buildNapStats } from "@/lib/naps";
 import { buildPlanVariance } from "@/lib/plan";
@@ -15,6 +16,7 @@ import { AlertnessChart } from "./insights/AlertnessChart";
 import { CaffeineChart } from "./insights/CaffeineChart";
 import { CalendarView } from "./insights/CalendarView";
 import { ChartCard, Legend } from "./insights/ChartCard";
+import { ConsistencyCard } from "./insights/ConsistencyCard";
 import { buildCaffeinePoints, buildEnergyPoints } from "./insights/data";
 import { EmptyCard } from "./insights/EmptyCard";
 import { EnergyAfterChart } from "./insights/EnergyAfterChart";
@@ -114,6 +116,7 @@ export function Insights({ onOpenDay }: { onOpenDay: (dayStartMs: number) => voi
   const verdict = buildWeekVerdict({ entries, checkins, versions, now });
   const napStats = buildNapStats({ days, entries, versions, now });
   const planVariance = buildPlanVariance({ days, entries, versions, now });
+  const consistency = buildTimingConsistency({ days, entries, checkins, versions, now });
 
   // Energy after sleep uses every rated sleep, not only the selected window.
   const energy = buildEnergyPoints(entries);
@@ -153,6 +156,8 @@ export function Insights({ onOpenDay }: { onOpenDay: (dayStartMs: number) => voi
         />
 
         <PlanVarianceCard stats={planVariance} rangeLabel={rangeLabel} />
+
+        <ConsistencyCard stats={consistency} rangeLabel={rangeLabel} />
 
         <ChartCard title="Calendar">
           <CalendarView versions={versions} now={now} onOpenDay={onOpenDay} />
