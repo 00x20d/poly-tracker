@@ -25,7 +25,7 @@ export function ChartCard({
 
 export function Legend({ items }: { items: { label: string; className: string }[] }) {
   return (
-    <ul className="mt-1 flex items-center gap-4 text-[11px] text-muted-foreground">
+    <ul className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
       {items.map((item) => (
         <li key={item.label} className="flex items-center gap-1.5">
           <span className={cn("size-2 rounded-full", item.className)} aria-hidden />

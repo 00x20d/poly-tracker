@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Activity } from "lucide-react";
 import { fetchCheckins, fetchEntries, fetchSchedule } from "@/lib/api";
 import { addDays, dayKey } from "@/lib/date";
+import { buildNapStats } from "@/lib/naps";
 import { dayHasLog, summarizeDays } from "@/lib/sleep";
 import type { Checkin, Entry, ScheduleVersion } from "@/lib/types";
 import { buildWeekVerdict } from "@/lib/verdict";
@@ -15,6 +16,7 @@ import { ChartCard, Legend } from "./insights/ChartCard";
 import { buildAlertnessPoints, buildCaffeinePoints, buildEnergyPoints } from "./insights/data";
 import { EmptyCard } from "./insights/EmptyCard";
 import { EnergyAfterChart } from "./insights/EnergyAfterChart";
+import { NapCard } from "./insights/NapCard";
 import { RANGES } from "./insights/ranges";
 import type { RangeId } from "./insights/ranges";
 import { RangeTabs } from "./insights/RangeTabs";
@@ -107,6 +109,7 @@ export function Insights({ onOpenDay }: { onOpenDay: (dayStartMs: number) => voi
   const startDay = addDays(todayStart, -(dayCount - 1));
   const days = summarizeDays(entries, versions, now, startDay, dayCount);
   const verdict = buildWeekVerdict({ entries, checkins, versions, now });
+  const napStats = buildNapStats({ days, entries, versions, now });
 
   // Energy after sleep uses every rated sleep, not only the selected window.
   const energy = buildEnergyPoints(entries);
@@ -132,6 +135,8 @@ export function Insights({ onOpenDay }: { onOpenDay: (dayStartMs: number) => voi
       <RangeTabs rangeId={rangeId} onSelect={setRangeId} />
 
       <div className="lg:columns-2 lg:gap-6 [&>section]:mb-6 [&>section]:break-inside-avoid [&>section:last-child]:mb-0">
+        <NapCard stats={napStats} rangeLabel={rangeLabel} />
+
         <SleepPerDayCard
           days={days}
           hasPlan={hasPlan}

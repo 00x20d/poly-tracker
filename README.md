@@ -2,7 +2,7 @@
 
 Source for [poly-tracker.freebuff.page](https://poly-tracker.freebuff.page), rebuilt from the live production bundle.
 
-Plan a polyphasic schedule, log core sleeps and naps, check in on how you feel, and review a weekly verdict on sleep, alertness and time to fall asleep, plus sleep patterns and timing on Insights.
+Plan a polyphasic schedule, log core sleeps and naps, check in on how you feel, and review a weekly verdict on sleep, alertness and time to fall asleep, plus nap success by slot, sleep patterns and timing on Insights.
 
 ## Stack
 
