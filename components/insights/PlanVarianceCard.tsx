@@ -89,13 +89,6 @@ export function PlanVarianceCard({ stats, rangeLabel }: { stats: PlanVariance; r
               hint={noLogHint}
             />
           </div>
-
-          <p className="mt-4 border-t border-border pt-3 text-[11px] leading-snug text-muted-foreground">
-            Plan is time in bed. Compares planned blocks you logged or skipped with logged time in bed.
-            Extra sleep stays separate and never offsets a shortfall. Missing logs count as missing, not
-            zero.
-            {stats.skippedSlots > 0 ? ` Skipped blocks (${stats.skippedSlots}) count as 0.` : ""}
-          </p>
         </>
       )}
     </section>
