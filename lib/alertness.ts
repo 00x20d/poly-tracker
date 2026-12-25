@@ -1,13 +1,20 @@
 import { formatMinutes } from "./date";
 import { alertnessOf } from "./ratings";
-import type { Checkin, ScheduleBlock, ScheduleVersion } from "./types";
+import type { Checkin, Entry, ScheduleBlock, ScheduleVersion } from "./types";
+
+export interface AlertnessSample {
+  /** Clock time of the rating: sleep start time, or check-in time. */
+  at: number;
+  /** Alertness on the 1..5 scale (sleepiness inverted). */
+  alertness: number;
+}
 
 export interface AlertnessHour {
   /** Hour of day, 0..23, at the start of the bin. */
   hour: number;
   /** Plot position: the center of the hour bin. */
   x: number;
-  /** Mean alertness (1..5) for rated check-ins in this hour, or null. */
+  /** Mean alertness (1..5) for rated sleeps and check-ins in this hour, or null. */
   avg: number | null;
   count: number;
 }
@@ -39,20 +46,37 @@ export interface ScheduleOverlay {
 const MINUTES_PER_DAY = 1440;
 const HOURS_PER_DAY = 24;
 
-/** Average alertness per hour of day for rated check-ins inside the window. */
+/**
+ * Alertness ratings from sleep logs and legacy check-ins.
+ * A sleep counts at its start time; skipped slots do not count.
+ */
+export function collectAlertnessSamples(entries: Entry[], checkins: Checkin[]): AlertnessSample[] {
+  const samples: AlertnessSample[] = [];
+  for (const entry of entries) {
+    if (entry.kind === "skipped") continue;
+    const value = alertnessOf(entry.sleepinessBefore ?? null);
+    if (value !== null) samples.push({ at: entry.startedAt, alertness: value });
+  }
+  for (const checkin of checkins) {
+    const value = alertnessOf(checkin.drowsiness);
+    if (value !== null) samples.push({ at: checkin.at, alertness: value });
+  }
+  return samples;
+}
+
+/** Average alertness per hour of day for rated sleeps and check-ins inside the window. */
 export function buildAlertnessHours(
+  entries: Entry[],
   checkins: Checkin[],
   windowStart: number,
   windowEnd: number = Number.POSITIVE_INFINITY,
 ): AlertnessHour[] {
   const sums = new Array<number>(HOURS_PER_DAY).fill(0);
   const counts = new Array<number>(HOURS_PER_DAY).fill(0);
-  for (const checkin of checkins) {
-    if (checkin.at < windowStart || checkin.at > windowEnd) continue;
-    const value = alertnessOf(checkin.drowsiness);
-    if (value === null) continue;
-    const hour = new Date(checkin.at).getHours();
-    sums[hour] += value;
+  for (const sample of collectAlertnessSamples(entries, checkins)) {
+    if (sample.at < windowStart || sample.at > windowEnd) continue;
+    const hour = new Date(sample.at).getHours();
+    sums[hour] += sample.alertness;
     counts[hour] += 1;
   }
   return Array.from({ length: HOURS_PER_DAY }, (_, hour) => ({

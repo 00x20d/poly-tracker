@@ -14,6 +14,7 @@ export interface Entry {
   quality: number | null;
   energyBefore: number | null;
   energyAfter: number | null;
+  sleepinessBefore: number | null;
   mood: number | null;
   focus: number | null;
   easeOfSleep: number | null;
@@ -36,6 +37,7 @@ export type EntryInput = Pick<
   | "quality"
   | "energyBefore"
   | "energyAfter"
+  | "sleepinessBefore"
   | "mood"
   | "focus"
   | "easeOfSleep"

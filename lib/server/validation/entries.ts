@@ -11,6 +11,7 @@ export interface NormalizedEntryFields {
   quality: number | null;
   energyBefore: number | null;
   energyAfter: number | null;
+  sleepinessBefore: number | null;
   mood: number | null;
   focus: number | null;
   easeOfSleep: number | null;
@@ -77,6 +78,7 @@ export function normalizeEntryInput(body: unknown, existing?: Entry): Normalized
       quality: null,
       energyBefore: null,
       energyAfter: null,
+      sleepinessBefore: null,
       mood: null,
       focus: null,
       easeOfSleep: null,
@@ -94,7 +96,10 @@ export function normalizeEntryInput(body: unknown, existing?: Entry): Normalized
     throw new ApiError("Time awake can't exceed the time in bed.");
   }
 
-  const readRating = (key: "quality" | "energyBefore" | "energyAfter" | "mood" | "focus" | "easeOfSleep", label: string) => {
+  const readRating = (
+    key: "quality" | "energyBefore" | "energyAfter" | "sleepinessBefore" | "mood" | "focus" | "easeOfSleep",
+    label: string,
+  ) => {
     const value = rating(pick(key, null), label);
     return value ?? null;
   };
@@ -122,6 +127,7 @@ export function normalizeEntryInput(body: unknown, existing?: Entry): Normalized
     quality: readRating("quality", "Sleep quality"),
     energyBefore: readRating("energyBefore", "Energy before sleep"),
     energyAfter: readRating("energyAfter", "Energy after sleep"),
+    sleepinessBefore: readRating("sleepinessBefore", "Sleepiness before sleep"),
     mood: readRating("mood", "Mood"),
     focus: readRating("focus", "Focus"),
     easeOfSleep: readRating("easeOfSleep", "Ease of falling asleep"),
@@ -152,6 +158,7 @@ export function mergeEntryPatch(existing: Entry, patch: Record<string, unknown>)
     "quality",
     "energyBefore",
     "energyAfter",
+    "sleepinessBefore",
     "mood",
     "focus",
     "easeOfSleep",

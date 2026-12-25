@@ -1,5 +1,6 @@
+import { collectAlertnessSamples } from "./alertness";
 import { addDays, dayKey } from "./date";
-import { ALERTNESS_MIN, alertnessOf } from "./ratings";
+import { ALERTNESS_MIN } from "./ratings";
 import {
   average,
   dayHasLog,
@@ -27,9 +28,9 @@ export interface WeekVerdict {
   sleepDays: number;
   avgSleepMin: number | null;
   alertCount: number;
-  /** Check-ins with a sleepiness rating. */
-  checkinCount: number;
-  /** Share of rated check-ins that felt alert, 0..1. */
+  /** Sleeps and check-ins with a sleepiness rating. */
+  ratingCount: number;
+  /** Share of the ratings that felt alert, 0..1. */
   alertShare: number | null;
   onsetCount: number;
   avgOnsetMin: number | null;
@@ -77,18 +78,18 @@ function verdictSentence(args: {
   sleepDays: number;
   avgOnsetMin: number | null;
   onsetCount: number;
-  checkinCount: number;
+  ratingCount: number;
   alertCount: number;
   alertShare: number | null;
   missedSlots: SlotMiss[];
 }): string {
-  const { hasAnyLogs, hasTodayLogs, sleepDays, avgOnsetMin, onsetCount, checkinCount, alertCount, alertShare } = args;
+  const { hasAnyLogs, hasTodayLogs, sleepDays, avgOnsetMin, onsetCount, ratingCount, alertCount, alertShare } = args;
   const span = `${VERDICT_DAY_COUNT} full days`;
 
   if (!hasAnyLogs) {
     return hasTodayLogs
       ? `Today is still in progress. The verdict uses ${span}, so it starts tomorrow.`
-      : `No sleep or check-ins in the last ${span}. Log a sleep or check in to start your verdict.`;
+      : `No sleep logged in the last ${span}. Log a sleep to start your verdict.`;
   }
   if (sleepDays === 0) {
     return `No sleep is logged in the last ${span}, so sleep per day is unknown.`;
@@ -102,17 +103,17 @@ function verdictSentence(args: {
   if (weakSlot) {
     return `“${weakSlot.label}” was missed or skipped on ${weakSlot.missed} of ${weakSlot.planned} scheduled days.`;
   }
-  if (checkinCount >= 3 && alertShare !== null && alertShare < 0.5) {
-    return `Alertness is the weak spot: only ${alertCount} of ${checkinCount} check-ins rated Alert or Fine.`;
+  if (ratingCount >= 3 && alertShare !== null && alertShare < 0.5) {
+    return `Alertness is the weak spot: only ${alertCount} of ${ratingCount} ratings were Alert or Fine.`;
   }
   if (onsetCount >= 3 && avgOnsetMin !== null && avgOnsetMin >= SLOW_ONSET_MIN) {
     return `Falling asleep is slow: ${Math.round(avgOnsetMin)} min on average.`;
   }
-  if (checkinCount === 0) {
-    return `No rated check-ins in the last ${span}, so alertness is unknown.`;
+  if (ratingCount === 0) {
+    return `No sleepiness ratings in the last ${span}, so alertness is unknown.`;
   }
-  if (checkinCount < 3) {
-    return `Only ${checkinCount} check-in${checkinCount === 1 ? "" : "s"} logged in ${span}, so alertness is a rough read.`;
+  if (ratingCount < 3) {
+    return `Only ${ratingCount} sleepiness rating${ratingCount === 1 ? "" : "s"} in ${span}, so alertness is a rough read.`;
   }
   if (onsetCount === 0) {
     return `No time to fall asleep logged in the last ${span}.`;
@@ -145,9 +146,9 @@ export function buildWeekVerdict({
   const sleepDayList = days.filter((day) => day.logged > 0);
   const avgSleepMin = average(sleepDayList.map((day) => day.totalMin));
 
-  const alertnessValues = windowCheckins
-    .map((checkin) => alertnessOf(checkin.drowsiness))
-    .filter((value): value is number => value !== null);
+  const alertnessValues = collectAlertnessSamples(windowEntries, windowCheckins).map(
+    (sample) => sample.alertness,
+  );
   const alertCount = alertnessValues.filter((value) => value >= ALERTNESS_MIN).length;
   const alertShare = alertnessValues.length > 0 ? alertCount / alertnessValues.length : null;
 
@@ -167,7 +168,7 @@ export function buildWeekVerdict({
     sleepDays: sleepDayList.length,
     avgOnsetMin,
     onsetCount: onsets.length,
-    checkinCount: alertnessValues.length,
+    ratingCount: alertnessValues.length,
     alertCount,
     alertShare,
     missedSlots: missedSlots(days, windowEntries, versions, now),
@@ -177,7 +178,7 @@ export function buildWeekVerdict({
     sleepDays: sleepDayList.length,
     avgSleepMin,
     alertCount,
-    checkinCount: alertnessValues.length,
+    ratingCount: alertnessValues.length,
     alertShare,
     onsetCount: onsets.length,
     avgOnsetMin,
