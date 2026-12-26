@@ -1,7 +1,7 @@
 import { formatDayMonth } from "@/lib/date";
 import { dayHasLog, entryAsleep } from "@/lib/sleep";
 import type { DailySummary, Entry } from "@/lib/types";
-import type { CaffeinePoint, EnergyPoint, SleepDayPoint } from "./types";
+import type { EnergyPoint, SleepDayPoint } from "./types";
 
 function toHours(minutes: number | null): number | null {
   return minutes === null ? null : Math.round((minutes / 60) * 10) / 10;
@@ -46,20 +46,4 @@ export function buildEnergyPoints(entries: Entry[]): { core: EnergyPoint[]; nap:
     else energy.nap.push(point);
   }
   return energy;
-}
-
-export function buildCaffeinePoints(entries: Entry[]): { core: CaffeinePoint[]; nap: CaffeinePoint[] } {
-  const caffeine: { core: CaffeinePoint[]; nap: CaffeinePoint[] } = { core: [], nap: [] };
-  for (const entry of entries) {
-    if (entry.kind === "skipped" || entry.caffeineMg === null || entry.onsetMin === null) continue;
-    const point: CaffeinePoint = {
-      id: entry.id,
-      caffeineMg: entry.caffeineMg,
-      onsetMin: entry.onsetMin,
-      kind: entry.kind,
-    };
-    if (entry.kind === "core") caffeine.core.push(point);
-    else caffeine.nap.push(point);
-  }
-  return caffeine;
 }

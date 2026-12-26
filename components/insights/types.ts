@@ -1,16 +1,9 @@
-import type { Entry, SleepKind } from "@/lib/types";
+import type { Entry } from "@/lib/types";
 
 export interface EnergyPoint {
   id: string;
   hours: number;
   energy: number;
-}
-
-export interface CaffeinePoint {
-  id: string;
-  caffeineMg: number;
-  onsetMin: number;
-  kind: SleepKind;
 }
 
 export interface SleepDayPoint {

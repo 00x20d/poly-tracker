@@ -13,11 +13,10 @@ import type { Checkin, Entry, ScheduleVersion } from "@/lib/types";
 import { buildWeekVerdict } from "@/lib/verdict";
 import { Actogram } from "./insights/Actogram";
 import { AlertnessChart } from "./insights/AlertnessChart";
-import { CaffeineChart } from "./insights/CaffeineChart";
 import { CalendarView } from "./insights/CalendarView";
 import { ChartCard, Legend } from "./insights/ChartCard";
 import { ConsistencyCard } from "./insights/ConsistencyCard";
-import { buildCaffeinePoints, buildEnergyPoints } from "./insights/data";
+import { buildEnergyPoints } from "./insights/data";
 import { EmptyCard } from "./insights/EmptyCard";
 import { EnergyAfterChart } from "./insights/EnergyAfterChart";
 import { NapCard } from "./insights/NapCard";
@@ -122,13 +121,11 @@ export function Insights({ onOpenDay }: { onOpenDay: (dayStartMs: number) => voi
   const energy = buildEnergyPoints(entries);
 
   const windowStart = days[0]?.key ?? 0;
-  const windowEntries = entries.filter((entry) => entry.startedAt >= windowStart);
   const loggedSleepDays = days.filter((day) => day.logged > 0).length;
   const missingDaysInRange = days.some((day) => !dayHasLog(day));
   const skippedOnlyDays = days.some((day) => day.logged === 0 && day.skipped > 0);
   const hasPlan = versions.some((version) => version.blocks.length > 0);
 
-  const caffeine = buildCaffeinePoints(windowEntries);
   const alertnessHours = buildAlertnessHours(entries, checkins, windowStart, now);
   const hasAlertness = alertnessHours.some((hour) => hour.count > 0);
   const scheduleOverlay = buildScheduleOverlay(scheduleOn(versions, todayStart));
@@ -195,26 +192,6 @@ export function Insights({ onOpenDay }: { onOpenDay: (dayStartMs: number) => voi
                       .join(" · ")}`
                   : "Add sleep blocks in Settings to overlay your schedule."}
               </p>
-            </>
-          )}
-        </ChartCard>
-
-        <ChartCard title="Caffeine vs Sleep Onset">
-          {caffeine.core.length + caffeine.nap.length === 0 ? (
-            <p className="py-10 text-center text-sm text-muted-foreground">
-              Log caffeine and Sleep Onset to see this.
-            </p>
-          ) : (
-            <>
-              <div className="h-52">
-                <CaffeineChart core={caffeine.core} nap={caffeine.nap} />
-              </div>
-              <Legend
-                items={[
-                  { label: "Core", className: "bg-core" },
-                  { label: "Nap", className: "bg-nap" },
-                ]}
-              />
             </>
           )}
         </ChartCard>
